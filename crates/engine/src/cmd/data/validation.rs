@@ -354,12 +354,12 @@ fn quoted_list_source(t: &str) -> String {
 /// written as a quoted field (`"a,b"`), other items plain, inner quotes doubled, all inside the
 /// list's outer quotes.
 fn encode_list_items(items: &[String]) -> String {
-    let quoted: Vec<String> =
-        items.iter().map(|x| if x.contains(',') || x.starts_with('"') { format!("\"{}\"", x.replace('"', "\"\"")) } else { x.replace('"', "\"\"") }).collect();
+    let quoted: Vec<String> = items
+        .iter()
+        .map(|x| if x.contains(',') || x.starts_with('"') { format!("\"{}\"", x.replace('"', "\"\"")) } else { x.replace('"', "\"\"") })
+        .collect();
     format!("\"{}\"", quoted.join(","))
 }
-
-
 
 /// Whether `body` holds a quote that is not part of a doubled (escaped) quote. A stored list
 /// escapes its quotes by doubling them, so an unpaired quote in the body stripped from a fully

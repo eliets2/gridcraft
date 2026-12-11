@@ -61,16 +61,14 @@ fn literal_list_choices_survive_display_and_resave() {
         s.new_workbook();
         s.execute("data.validation", json!({"range": "B2", "type": "list", "formula1": stored})).unwrap();
         let out = s.execute("data.validationList", json!({"cell": "B2"})).unwrap();
-        let items: Vec<String> =
-            out["items"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        let items: Vec<String> = out["items"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
         assert_eq!(items, expected.iter().map(|x| x.to_string()).collect::<Vec<_>>(), "stored {stored}");
 
         let mut s = Session::new();
         s.new_workbook();
         s.execute("data.validation", json!({"range": "B2", "type": "list", "formula1": shown})).unwrap();
         let out = s.execute("data.validationList", json!({"cell": "B2"})).unwrap();
-        let items: Vec<String> =
-            out["items"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        let items: Vec<String> = out["items"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
         assert_eq!(items, expected.iter().map(|x| x.to_string()).collect::<Vec<_>>(), "stored {stored} shown as {shown}");
     }
 }
