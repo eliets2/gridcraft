@@ -442,6 +442,28 @@ Check this</t></r></text></comment></commentList></comments>"#;
     assert_eq!(s.sparklines[0].kind, gridcraft_model::SparklineKind::Column);
 }
 
+/// A list validation held in `mc:AlternateContent` (an `x12ac:list` choice, with the source as a
+/// nested fallback `formula1`) keeps its source, items containing commas included.
+#[test]
+fn list_validation_in_alternate_content_keeps_source() {
+    let body = r#"<sheetData/>
+      <dataValidations count="1"><dataValidation type="list" sqref="A1:A2">
+        <mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
+          <mc:Choice xmlns:x12ac="http://schemas.microsoft.com/office/spreadsheetml/2017/revision14" Requires="x12ac"><x12ac:list><x12ac:item>Doe, Jane</x12ac:item><x12ac:item>Smith, John</x12ac:item></x12ac:list></mc:Choice>
+          <mc:Fallback><formula1>"Doe, Jane,Smith, John"</formula1></mc:Fallback>
+        </mc:AlternateContent>
+      </dataValidation></dataValidations>"#;
+    let (wb, _) = read_xlsx(&minimal(body, &[], "", "")).unwrap();
+    let s = wb.sheet(0).unwrap();
+    assert_eq!(s.validations.len(), 1);
+    let v = &s.validations[0];
+    assert_eq!(v.kind, gridcraft_model::ValidationKind::List);
+    assert_eq!(v.ranges, vec![RangeRef::parse("A1:A2").unwrap()]);
+    assert_eq!(v.f1, "\"Doe, Jane,Smith, John\"");
+    let (back, _) = read_xlsx(&crate::write_xlsx(&wb).unwrap()).unwrap();
+    assert_eq!(back.sheet(0).unwrap().validations[0].f1, v.f1);
+}
+
 /// The sheet's hyperlinks as written: cell, relationship target (external only), location.
 fn written_links(bytes: &[u8]) -> Vec<(String, Option<String>, Option<String>)> {
     let mut pkg = crate::package::Package::open(bytes).unwrap();
