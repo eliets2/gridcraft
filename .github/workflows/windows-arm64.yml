@@ -1,0 +1,35 @@
+# Cross-compile the unsigned ARM64 package as the release workflow does
+# Install, run the CLI and uninstall on native Windows ARM64
+# Native egui tests are omitted because PdfCraft saw intermittent access violations
+name: Windows ARM64
+
+# Scheduled runs catch runner or dependency drift between Windows packaging changes
+on:
+  push:
+    branches: [release]
+  pull_request:
+    paths:
+      - .github/workflows/windows-arm64.yml
+      - packaging/windows/**
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: windows-arm64-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows-arm64:
+    # Track main so shared CI fixes reach each app without a separate update
+    uses: storytold/craft-common-actions/.github/workflows/windows-arm64.yml@main
+    with:
+      app-name: materialcraft
+      app-dir: "MaterialCraft"
+
+      # Exercise the direct MSI's per-user context on native ARM64
+      install-scope: perUser
+      install-relative-path: Programs/ArtCraft/MaterialCraft
